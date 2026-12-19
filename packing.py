@@ -8,7 +8,7 @@ prefers to use things again. At the end it tries to leave out each item.
 from dataclasses import dataclass, field
 from datetime import timedelta
 
-from outfits import (BROKEN, COLD, MISSING, NUMBERS, RAIN_READY, SPORTS, WARM_COAT, WINDY, Look, describe, explain,
+from outfits import (BROKEN, COLD, MISSING, NO_UMBRELLA, NUMBERS, RAIN_READY, SPORTS, WARM_COAT, WINDY, Look, describe, explain,
                      feels_for, list_bases, list_layers, make_occasions, rate_layers)
 from trip import daytime_label, evening_label
 
@@ -111,7 +111,7 @@ def laundry_period(trip, day):
 
 
 def search(occasions, items, trip, accessories, must, beam=BEAM):
-    layer_sets = list_layers(items)
+    layer_sets = list_layers(items, must)
     bases = [list_bases(occasion, items, trip) for occasion in occasions]
     order = sorted(range(len(occasions)), key=lambda number: (
         occasions[number].activity not in SPORTS, not occasions[number].evening, occasions[number].coldest, number))
@@ -152,6 +152,8 @@ def base_cost(base, occasion, state, trip):
                 cost += BROKEN
     body = {item.name for item in base.items if item.slot in ("top", "dress", "bottom")}
     top = base.items[0].name
+    if base.items[0].name not in state.packed:  # a little variety: another color than the tops already packed
+        cost += 0.3 * (base.items[0].color in {look.base.items[0].color for look in state.looks.values()})
     for look in state.looks.values():
         other = {item.name for item in look.base.items if item.slot in ("top", "dress", "bottom")}
         if look.occasion.day.date == date:
@@ -197,14 +199,14 @@ def extend(state, number, look, cost, trip):
 # ---------- extra things ----------
 
 def add_rain_layers(plan, items):
-    """Hikes and boat trips always carry a rain jacket. On other day trips an umbrella is enough."""
+    """Hikes, bike rides and boat trips always carry a rain jacket. On other day trips an umbrella is enough."""
     shells = sorted((item for item in items if item.slot == "outer" and item.rain), key=lambda item: (-item.rain, item.clo, item.name))
     for number, occasion in enumerate(plan.occasions):
         if occasion.evening or occasion.activity not in RAIN_READY:
             continue
         if any(item.rain for item in plan.looks[number].items if item.slot == "outer"):
             continue
-        if occasion.activity not in SPORTS | {"boat_trip"} and "umbrella" in plan.accessories:
+        if occasion.activity not in NO_UMBRELLA | {"boat_trip"} and "umbrella" in plan.accessories:
             continue
         if shells:
             plan.carry[number] = shells[0]
@@ -350,7 +352,7 @@ def rate_packed(plan, number, without):
     for index, look in plan.looks.items():
         if index not in without:
             others = extend(others, index, look, 0, plan.trip)
-    layer_sets, memory, rows = list_layers(items), {}, []
+    layer_sets, memory, rows = list_layers(items, {item.name for item in items}), {}, []
     for base in list_bases(occasion, items, plan.trip, keep=400):
         layers, _ = add_layers(number, occasion, base, others.packed, layer_sets, plan.trip, plan.accessories, memory)
         look = Look(occasion, base, layers)
@@ -385,7 +387,7 @@ def accessories_for(plan, occasion, part, weather):
         chosen += [have.get("hat"), have.get("scarf"), have.get("gloves")]
     elif occasion.holy:
         chosen.append(have.get("scarf"))
-    if degrees >= 24 and not weather["wet"] and part != "evening":
+    if degrees >= 24 and not weather["wet"] and part != "evening" and occasion.activity not in ("cycling", "bike_tour"):
         chosen.append(have.get("sun_hat"))
     if needs_umbrella(plan, occasion, weather):
         chosen.append(have.get("umbrella"))
@@ -394,7 +396,7 @@ def accessories_for(plan, occasion, part, weather):
 
 
 def needs_umbrella(plan, occasion, weather):
-    return (weather["wet"] and weather["gust"] < WINDY and occasion.activity not in SPORTS and "umbrella" in plan.accessories)
+    return (weather["wet"] and weather["gust"] < WINDY and occasion.activity not in NO_UMBRELLA and "umbrella" in plan.accessories)
 
 
 def list_packed(plan):

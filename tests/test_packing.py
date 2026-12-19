@@ -98,6 +98,33 @@ def test_evening_out_is_dressier(wardrobe):
     assert all(item.formality >= 2 for item in evening["items"] if item.slot in ("top", "dress"))
 
 
+def test_fine_dining_is_the_dressiest(wardrobe):
+    plan = make_plan(wardrobe, {"fine_dining": 1}, [COOL] * 3)
+    dinner, = [part for part in all_parts(plan) if part["title"] == "Fine dining or Michelin star"]
+    clothes = [item for item in dinner["items"] if item.slot in ("top", "dress", "bottom", "shoes")]
+    assert all(item.formality >= 2 and item.category not in ("jeans", "sneakers", "shorts", "tank_top") for item in clothes)
+
+
+def test_fine_dining_says_what_is_missing(wardrobe):
+    few = [item for item in wardrobe if item.name in ("White T-shirt", "Blue jeans", "White sneakers")]
+    missing = {row[0] for row in packing.missing_list(make_plan(few, {"fine_dining": 1}, [HOT] * 2))}
+    assert {"Something dressier", "A dress or smart trousers", "Dressy shoes"} <= missing
+
+
+def test_bike_tour(wardrobe):
+    plan = make_plan(wardrobe, {"bike_tour": 1}, [(12, 16, 13, 3, 10)] * 2)
+    tour = [part for part in all_parts(plan) if part["title"] == "Bike tour" and part["part"] != "evening"]
+    worn = {item.category for part in tour for item in part["items"]}
+    assert not worn & {"skirt", "dress", "sandals", "flip_flops", "dress_shoes", "umbrella"}
+    assert "Green rain jacket" in names(plan)
+
+
+def test_winery_is_not_sportswear(wardrobe):
+    plan = make_plan(wardrobe, {"winery": 1}, [COOL] * 2)
+    tour = [part for part in all_parts(plan) if part["title"] == "Winery or wine tasting"]
+    assert tour and not any(item.sporty for part in tour for item in part["items"])
+
+
 def test_work_clothes(wardrobe):
     plan = make_plan(wardrobe, {"meetings": 2}, [COOL] * 3)
     for part in all_parts(plan):
@@ -150,6 +177,15 @@ def test_laundry_packs_less(wardrobe):
 def test_swimming_and_sport_add_their_own_clothes(wardrobe):
     plan = make_plan(wardrobe, {"pool": 1, "gym": 1}, [COOL] * 2)
     assert {"Black swimsuit", "Flip-flops", "Running shoes", "Grey leggings"} <= names(plan)
+
+
+def test_large_wardrobe_uses_things_from_the_end_of_the_table(wardrobe):
+    from dataclasses import replace
+    thin = [replace(item, name=f"Vest {number}", clo=0.09) for number in range(30) for item in wardrobe if item.slot == "mid"][:30]
+    rest = [item for item in wardrobe if item.slot != "mid"]
+    warm = [item for item in wardrobe if item.name == "Thick cream sweater"]
+    plan = make_plan(rest + thin + warm, {"walking_tour": 1}, [FREEZING] * 2)
+    assert "Thick cream sweater" in names(plan)
 
 
 def test_small_wardrobe_still_gives_a_plan(wardrobe):

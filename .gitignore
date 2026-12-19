@@ -5,3 +5,7 @@ __pycache__/
 .pytest_cache/
 .venv/
 .DS_Store
+
+# Original photos, and the sheet that still shows their backgrounds
+my_closet/
+_check.png

@@ -136,8 +136,8 @@ You can tick activities separately for each place, so you can have museums in on
 | --- | --- | --- |
 | **City day** | Walking tour, museum or gallery, street market, farmers' market, shopping and sales, café, food tour or cooking class, park or garden, zoo or theme park | Comfortable shoes, and layers you can take off indoors |
 | **Churches and holy places** | Church, cathedral or monastery, synagogue, mosque | Shoulders and knees covered. A scarf is added if you have one |
-| **Day trip** | Nearby town, countryside, vineyard, boat trip | Comfortable shoes, and always an umbrella or a rain jacket with you |
-| **Evening out** | Restaurant, drinks or aperitivo, theater, opera or ballet, concert, club or party | Something dressier. For a show: no tank tops, shorts or flip-flops |
+| **Day trip** | Nearby town, countryside, vineyard, winery or wine tasting, bike tour, boat trip | Comfortable shoes, and always an umbrella or a rain jacket with you. A winery is a little smarter. A bike tour means trousers and closed shoes, but not sports clothes |
+| **Evening out** | Restaurant, fine dining or Michelin star, drinks or aperitivo, theater, opera or ballet, concert, club or party | Something dressier. For a show: no tank tops, shorts or flip-flops. For fine dining: the dressiest things you own, without jeans or sneakers |
 | **Nature** | Easy walk, viewpoint, full-day hike, cycling | Shoes with good grip. For a hike or cycling also sports clothes and a rain jacket, and no jeans |
 | **Water** | Beach | Easy clothes over a swimsuit, and something fresh for the evening |
 | **Pool and spa** | Pool, spa or thermal baths | Adds a swimsuit, flip-flops and a cover-up to the list |
@@ -255,14 +255,25 @@ The usual values for each category are in `data/categories.csv`.
 
 ### Nicer photos (optional)
 
-This tool removes the background from all your photos at once:
+This tool removes the background from all your photos at once. It needs several large packages, so install them in a separate environment. That way they do not change the versions that your other Python projects use.
+
+On Windows:
 
 ```
-python -m pip install "rembg[cpu]" pillow-heif
-python remove_background.py my_photos data/my/photos
+python -m venv .venv
+.venv\Scripts\python -m pip install "rembg[cpu]" pillow-heif
+.venv\Scripts\python remove_background.py my_photos data/my/photos
 ```
 
-Replace `my_photos` with your own folder. Everything runs on your computer. The first run downloads a model of about 180 MB. Your original photos do not change.
+On macOS or Linux:
+
+```
+python3 -m venv .venv
+.venv/bin/python -m pip install "rembg[cpu]" pillow-heif
+.venv/bin/python remove_background.py my_photos data/my/photos
+```
+
+Replace `my_photos` with your own folder. Add `--rename item` at the end to call the results `item_01.png`, `item_02.png` and so on. The results have no hidden data, such as the place or time of the photo. Everything runs on your computer. The first run downloads a model of about 180 MB. Your original photos do not change.
 
 For good results:
 
@@ -270,7 +281,7 @@ For good results:
 - Photograph one item at a time, flat on a bed or floor. A pair of shoes is one item.
 - Use daylight, without flash, so that the colors are right.
 
-Then open `_check.png` in the output folder. It shows every photo before and after, and marks the ones that may need a new photo.
+Then open `_check.png` in the output folder. It shows every photo before and after, and marks the ones that may need a new photo. It still includes the original backgrounds, so do not publish it.
 
 ## How it decides
 
@@ -309,13 +320,14 @@ What stays on after you take off your coat and sweaters must also be comfortable
 
 ### Rain and wind
 
-In a city, an umbrella is enough unless the wind is strong. On hikes and bike rides you always carry a rain jacket. If rain is expected and you have no shoes for it, the app tells you.
+In a city, an umbrella is enough unless the wind is strong. On hikes, bike rides and boat trips you always carry a rain jacket. If rain is expected and you have no shoes for it, the app tells you.
 
 ### Style
 
 - At most one item with a pattern in an outfit.
 - Bright items are limited by your answer to "How much color?".
 - Fleece and sportswear are used in a city only if nothing else works, and the app says so.
+- A little variety: tops in different colors, and not the same color from top to bottom.
 
 ### Wearing things again
 
@@ -425,7 +437,7 @@ A mistake in this app is easy to miss: the page still looks fine, but you are co
 | `test_wardrobe.py` | Empty columns get their usual values. Files saved by Excel and names in Hebrew are read correctly. Mistakes in the table give a message with the row and the accepted values | Everyone fills in their own table, so this is where most mistakes will happen |
 | `test_trip.py` | A travel day belongs to the right place. Hikes get the driest day. Wrong dates and too many activities are explained | Every outfit depends on the plan for that day |
 | `test_weather.py` | Near dates use the forecast, and later dates use the last five years. Saved weather works offline. A trip can mix both kinds | The wrong weather gives the wrong clothes, even if all the other rules are right |
-| `test_packing.py` | Enough warmth, shoes and umbrella for rain, covered shoulders in churches, no jeans on a hike, dressier clothes for the opera, nothing worn too often. The packing list matches the outfits, and Swap does not change it | These are the promises of the app |
+| `test_packing.py` | Enough warmth, shoes and umbrella for rain, covered shoulders in churches, no jeans on a hike, dressier clothes for the opera and for fine dining, nothing worn too often. The packing list matches the outfits, and Swap does not change it | These are the promises of the app |
 | `test_app.py` | The example works without internet. The page shows problems clearly. Text from the wardrobe table cannot run as code on the page, and photos are read only from their own folder | The page must work for someone who opens it for the first time, and it must be safe |
 
 **What the tests do not check:** whether the weather service is available right now (run `python weather.py Milan` for that), how the page looks, and whether you like the outfits. Those need a person.

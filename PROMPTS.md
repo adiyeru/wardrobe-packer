@@ -18,3 +18,5 @@ I worked with Claude in Hebrew. These are the main requests, shortened and trans
 - The first packing list was so small that **Swap** had nothing left to offer. It can now also trade outfits between two days, or suggest wearing something one more time.
 - The first version suggested boots on a hot day and dresses too often. The rules were adjusted.
 - After a hike or a day at the beach, the evening now gets its own fresh outfit.
+- Another student suggested three activities: a bike tour, a winery and a very fancy restaurant. Each one got its own clothing rules and tests.
+- Trying a real wardrobe of more than 100 items showed two weak spots: only the first sweaters in the table were considered, and most outfits were black. Both were fixed.

@@ -20,9 +20,9 @@ GROUPS = [
         "church": "Church, cathedral or monastery", "synagogue": "Synagogue", "mosque": "Mosque"}),
     ("Day trip", "day", {
         "nearby_town": "Nearby town", "countryside": "Countryside", "vineyard": "Vineyard",
-        "boat_trip": "Boat trip"}),
+        "winery": "Winery or wine tasting", "bike_tour": "Bike tour", "boat_trip": "Boat trip"}),
     ("Evening out", "evening", {
-        "restaurant": "Restaurant", "drinks": "Drinks or aperitivo", "theater": "Theater",
+        "restaurant": "Restaurant", "fine_dining": "Fine dining or Michelin star", "drinks": "Drinks or aperitivo", "theater": "Theater",
         "opera": "Opera or ballet", "concert": "Concert", "club": "Club or party"}),
     ("Nature", "day", {
         "easy_walk": "Easy walk", "viewpoint": "Viewpoint", "hike": "Full-day hike", "cycling": "Cycling"}),
@@ -35,8 +35,8 @@ LABELS = {key: label for _, _, options in GROUPS for key, label in options.items
 KINDS = {key: kind for _, kind, options in GROUPS for key in options}
 HOLY = {"church", "synagogue", "mosque"}
 # These get the driest days, in this order.
-NEEDS_DRY_DAY = ["hike", "beach", "cycling", "boat_trip", "viewpoint", "countryside", "vineyard",
-                 "nearby_town", "easy_walk", "conference", "meetings"]
+NEEDS_DRY_DAY = ["hike", "beach", "cycling", "bike_tour", "boat_trip", "viewpoint", "countryside", "vineyard",
+                 "winery", "nearby_town", "easy_walk", "conference", "meetings"]
 
 TRIP_TYPES = {
     "city_break": ("City break", {"walking_tour": 1, "museum": 1, "cafe": 1, "shopping": 1, "restaurant": 1}),

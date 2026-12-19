@@ -22,12 +22,14 @@ BRIGHT_LIMIT = {"neutral": 0, "little": 1, "lot": 2}
 WALK_COMFORT = {"little": 1, "hours": 2, "most": 3}
 
 SHOWS = {"theater", "opera"}
-DRESSY_EVENINGS = {"restaurant", "theater", "opera"}
+DRESSY_EVENINGS = {"restaurant", "fine_dining", "theater", "opera"}
+STRICT = SHOWS | {"fine_dining"}  # no tank tops, shorts or flip-flops
 WORK = {"meetings", "conference"}
 SPORTS = {"hike", "cycling"}
+NO_UMBRELLA = SPORTS | {"bike_tour"}
 GRIP = {"hike", "easy_walk", "viewpoint", "countryside"}
-CITY_LIKE = {"city", "nearby_town", "vineyard"} | WORK
-RAIN_READY = {"hike", "cycling", "boat_trip", "nearby_town", "countryside", "vineyard"}
+CITY_LIKE = {"city", "nearby_town", "vineyard", "winery"} | WORK
+RAIN_READY = {"hike", "cycling", "bike_tour", "winery", "boat_trip", "nearby_town", "countryside", "vineyard"}
 
 MISSING = {
     "warm": ("Something warmer", "add a warm layer or a warmer coat"),
@@ -39,6 +41,9 @@ MISSING = {
     "grip_shoes": ("Shoes with good grip", "add hiking shoes or sports shoes"),
     "sport_clothes": ("Sports trousers", "add sport_trousers, or shorts for warm days"),
     "dressy": ("Something dressier", "add a shirt, blouse or dress with formality 2 or 3"),
+    "bike_clothes": ("Trousers for a bike tour", "add trousers or jeans"),
+    "fine_bottom": ("A dress or smart trousers", "add a dress, skirt or trousers with formality 2 or 3"),
+    "fine_shoes": ("Dressy shoes", "add a pair with formality 2 or 3"),
     "smart": ("Smart work clothes", "add a shirt, trousers and shoes with formality 2"),
     "covered": ("Clothes that cover shoulders and knees", "add a top with sleeves and long trousers"),
     "city_clothes": ("Everyday clothes", "fleece or sportswear was used, because nothing else fit"),
@@ -173,13 +178,13 @@ def rate_item(item, occasion, trip):
 
     # Holy places, shows and work
     if slot == "top" and item.category == "tank_top":
-        if occasion.holy or activity in SHOWS or activity in WORK:
+        if occasion.holy or activity in STRICT or activity in WORK:
             need("covered" if occasion.holy else "dressy", 2 * BROKEN)
         elif cold < 20:
             penalty += 6
     if item.category == "shorts":
-        if occasion.holy or activity in SHOWS or activity in WORK:
-            need("covered" if occasion.holy else "dressy", 2 * BROKEN)
+        if occasion.holy or activity in STRICT or activity in WORK:
+            need("covered" if occasion.holy else "fine_bottom", 2 * BROKEN)
         elif warm < 20:
             need("long_trousers")
         elif activity == "restaurant":
@@ -189,6 +194,15 @@ def rate_item(item, occasion, trip):
         # How dressy
         if activity in WORK and item.formality < 2:
             need("smart")
+        elif activity == "fine_dining":
+            if slot == "bottom" and (item.formality < 2 or item.category == "jeans"):
+                need("fine_bottom")
+            elif slot == "shoes" and (item.formality < 2 or item.category == "sneakers"):
+                need("fine_shoes")
+            elif item.formality < 2:
+                need("dressy")
+            elif item.formality == 2:
+                penalty += 0.5  # the dressiest things come first
         elif occasion.evening and item.formality < 2:
             if slot in ("top", "dress") and activity in DRESSY_EVENINGS:
                 need("dressy")
@@ -196,6 +210,8 @@ def rate_item(item, occasion, trip):
                 penalty += 1.5 if activity in SHOWS else 0.6
         elif not occasion.evening and activity not in WORK and item.formality == 3:
             penalty += 3
+        if activity == "winery" and item.formality < 2:
+            penalty += 0.5
         if trip.style == "relaxed" and item.formality > 1 and not occasion.evening:
             penalty += 0.5
         if trip.style == "dressed_up" and item.formality < 2:
@@ -210,6 +226,8 @@ def rate_item(item, occasion, trip):
             need("sport_clothes", 2 * BROKEN if item.category == "jeans" and activity == "hike" else BROKEN)
         elif item.category in ("shirt", "blouse"):
             penalty += 4
+    if activity == "bike_tour" and (slot == "dress" or item.category == "skirt"):
+        need("bike_clothes", 2 * BROKEN)
     if activity == "beach":
         penalty += {"tshirt": 0, "tank_top": 0, "shorts": 0, "dress": 0, "skirt": 0.3, "sandals": 0,
                     "flip_flops": 0, "jeans": 4, "boots": 8, "dress_shoes": 12}.get(item.category, 2)
@@ -237,6 +255,8 @@ def rate_shoes(shoes, occasion, need):
         need("rain_shoes", 4 if occasion.evening else 9)
     if occasion.activity in GRIP and shoes.category in ("dress_shoes", "sandals", "flip_flops"):
         need("grip_shoes", 2 * BROKEN)
+    if occasion.activity == "bike_tour" and (open_shoes or shoes.category == "dress_shoes"):
+        need("closed_shoes", 2 * BROKEN)
     if occasion.activity == "hike" and shoes.category not in ("hiking_shoes", "sport_shoes"):
         need("grip_shoes", BROKEN)
 
@@ -291,6 +311,8 @@ def build_base(rows, extra, occasion, trip):
     penalty += 12 * max(patterns - 1, 0) + 12 * max(brights - BRIGHT_LIMIT[trip.color], 0)
     if trip.color == "lot" and not brights:
         penalty += 0.4
+    if trip.color != "neutral" and len(items) > 1 and items[0].color == items[1].color and items[1].slot == "bottom":
+        penalty += 0.3  # not the same color from top to bottom
     if occasion.coldest < 15 and clo > INDOOR_CLO:
         penalty += 6
     if any(item.slot == "under" for item in items) and items[0].category == "tank_top":
@@ -300,10 +322,26 @@ def build_base(rows, extra, occasion, trip):
 
 # ---------- the layers ----------
 
-def list_layers(items):
+def short_list(items, keep):
+    """A few of each kind, in different colors, so that a large wardrobe does not take long to plan.
+
+    Things are of the same kind when the weather and the activity rules see no difference between them.
+    """
+    kinds = {}
+    for item in sorted(items, key=lambda item: (not item.favorite, item.bright, item.pattern != "plain", item.name)):
+        kind = kinds.setdefault((item.clo, item.windproof, item.rain, item.formality > 1, item.sporty), [])
+        kind.append((sum(item.color == other.color for _, other in kind), item))
+    return [item for kind in kinds.values() for _, item in sorted(kind, key=lambda row: row[0])[:keep]]
+
+
+def list_layers(items, must=()):
     """Every reasonable set of layers: up to two warm ones and one outer one."""
-    mids = [item for item in items if item.slot == "mid"][:12]
-    outers = [item for item in items if item.slot == "outer"][:8]
+    chosen = {}
+    for slot, keep in (("mid", 4), ("outer", 2)):
+        found = [item for item in items if item.slot == slot]
+        always = [item for item in found if item.name in must]
+        chosen[slot] = always + [item for item in short_list(found, keep) if item not in always]
+    mids, outers = chosen["mid"], chosen["outer"]
     sets = [()] + [(mid,) for mid in mids] + list(combinations(mids, 2))
     return [mid_set + outer for mid_set in sets for outer in [()] + [(item,) for item in outers]]
 
@@ -341,13 +379,14 @@ def rate_layers(layers, base, occasion, weather, trip, accessories):
     penalty -= 0.2 * sum(item.favorite for item in layers)
 
     sports = activity in SPORTS
+    on_a_bike_or_hike = activity in NO_UMBRELLA
     if weather["wet"]:
         rainproof = outer is not None and outer.rain >= 1
         umbrella = "umbrella" in accessories and weather["gust"] < WINDY
-        if sports and not rainproof:
+        if on_a_bike_or_hike and not rainproof:
             penalty += BROKEN + 10
             missing.add("rain_layer")
-        elif not sports and not rainproof and not umbrella:
+        elif not on_a_bike_or_hike and not rainproof and not umbrella:
             penalty += 8  # in strong wind an umbrella may break
             if "umbrella" not in accessories:
                 missing.add("umbrella")
@@ -438,6 +477,8 @@ def open_with(look, layers):
     if occasion.fresh:
         return "Something fresh after a day outdoors."
     if occasion.evening:
+        if activity == "fine_dining":
+            return "The dressiest things you packed, for a special dinner."
         if activity in DRESSY_EVENINGS:
             name = LABELS[activity].lower().split(" or ")[0]
             return f"Something dressier for the {name}."
@@ -447,6 +488,10 @@ def open_with(look, layers):
         return "Sports clothes and shoes with good grip for the hike."
     if activity == "cycling":
         return "Sports clothes that are easy to move in."
+    if activity == "bike_tour":
+        return "Easy to ride in: trousers and closed shoes."
+    if activity == "winery":
+        return "A little smarter than usual, and comfortable for a tour."
     if activity == "beach":
         return "Easy to put on over a swimsuit."
     if activity in WORK:

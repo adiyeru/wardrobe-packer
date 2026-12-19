@@ -2,6 +2,10 @@
 
 Usage:
     python remove_background.py photos photos_clean
+    python remove_background.py photos photos_clean --rename item
+
+The second form calls the results item_01.png, item_02.png and so on. Use it when the
+original file names say something private, such as when a photo was taken.
 
 Each photo becomes a square PNG with a transparent background.
 The original photos are never changed. Everything runs on your computer;
@@ -113,6 +117,7 @@ def main():
     parser.add_argument("input", type=Path, help="folder with your photos")
     parser.add_argument("output", type=Path, help="folder for the clean photos")
     parser.add_argument("--model", default="u2net", help="rembg model name")
+    parser.add_argument("--rename", metavar="WORD", help="call the results WORD_01.png, WORD_02.png and so on")
     parser.add_argument("--size", type=int, default=900, help="largest output side in pixels")
     args = parser.parse_args()
 
@@ -136,11 +141,13 @@ def main():
         if result is not None:
             # Two photos may share a name, such as 1.jpg and 1.png.
             name = path.stem if path.stem not in used else path.name.replace(".", "_")
+            if args.rename:
+                name = f"{args.rename}_{len(rows) + 1:02}"
             used.add(name)
             result.save(args.output / f"{name}.png")
         note = f"CHECK: {'; '.join(problems)}" if problems else "ok"
         rows.append((path.name, photo, result, problems))
-        print(f"{len(rows)}. {path.name}: {note}")
+        print(f"{len(rows)}. {path.name}{f' -> {name}.png' if result is not None else ''}: {note}")
 
     if rows:
         save_check_sheet(rows, args.output / "_check.png")
