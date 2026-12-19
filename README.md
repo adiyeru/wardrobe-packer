@@ -366,6 +366,24 @@ It never invents clothes. The message gives the day and what would solve it, suc
 </details>
 
 <details>
+<summary><b>An activity that I plan is missing from the form. Can you add it?</b></summary>
+
+Yes. Please [open an issue](https://github.com/adiyeru/wardrobe-packer/issues) with the activity and what people usually wear for it. This is how the bike tour, the winery and fine dining were added, after a reviewer's suggestion.
+
+Until then, tick the activity that needs the most similar clothes:
+
+| You plan | Tick |
+| --- | --- |
+| Photography tour | Walking tour |
+| Kayaking | Boat trip |
+| Jazz bar | Drinks or aperitivo |
+| Wedding or gala dinner | Fine dining or Michelin star |
+
+If you know Python, you can add it yourself. The activities are in `trip.py`, and their clothing rules are in `outfits.py`.
+
+</details>
+
+<details>
 <summary><b>My CSV file is not accepted</b></summary>
 
 The message gives the row, the column and the accepted values. Check that you saved the file as CSV and not as an Excel workbook.
