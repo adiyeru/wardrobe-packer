@@ -338,6 +338,8 @@ In a city, an umbrella is enough unless the wind is strong. On hikes and bike ri
 
 - [ ] Suitcase and extra-large sizes. Tops are worn once, trousers twice
 - [ ] Snow and skiing
+- [ ] Hot weather: rules tuned on real hot days, with light fabrics and more sun protection
+- [ ] Trekking for several days, with a backpack. Full-day hikes already work
 - [ ] Color schemes
 - [ ] Add and edit clothes on the page
 - [ ] Suggest the category and color from a photo
@@ -405,14 +407,30 @@ Yes. Each item without a photo gets a simple drawing in its own color.
 
 ## For developers
 
-Run the tests:
+### Run the tests
 
 ```
 python -m pip install pytest
 python -m pytest
 ```
 
-The tests use made-up weather and need no internet.
+All the tests should pass in a few seconds. They use made-up weather, need no internet and never touch your own files in `data/my`.
+
+### What the tests check, and why
+
+A mistake in this app is easy to miss: the page still looks fine, but you are cold in Milan or have no clean top on the last day. The tests look for exactly these mistakes.
+
+| File | What it checks | Why it matters |
+| --- | --- | --- |
+| `test_wardrobe.py` | Empty columns get their usual values. Files saved by Excel and names in Hebrew are read correctly. Mistakes in the table give a message with the row and the accepted values | Everyone fills in their own table, so this is where most mistakes will happen |
+| `test_trip.py` | A travel day belongs to the right place. Hikes get the driest day. Wrong dates and too many activities are explained | Every outfit depends on the plan for that day |
+| `test_weather.py` | Near dates use the forecast, and later dates use the last five years. Saved weather works offline. A trip can mix both kinds | The wrong weather gives the wrong clothes, even if all the other rules are right |
+| `test_packing.py` | Enough warmth, shoes and umbrella for rain, covered shoulders in churches, no jeans on a hike, dressier clothes for the opera, nothing worn too often. The packing list matches the outfits, and Swap does not change it | These are the promises of the app |
+| `test_app.py` | The example works without internet. The page shows problems clearly. Text from the wardrobe table cannot run as code on the page, and photos are read only from their own folder | The page must work for someone who opens it for the first time, and it must be safe |
+
+**What the tests do not check:** whether the weather service is available right now (run `python weather.py Milan` for that), how the page looks, and whether you like the outfits. Those need a person.
+
+### Files
 
 | File | What it does |
 | --- | --- |
@@ -426,7 +444,7 @@ The tests use made-up weather and need no internet.
 | `data/categories.csv` | Categories and their usual values |
 | `data/example/` | The example wardrobe, trip and saved weather |
 | `data/my/` | Your own files, which Git ignores |
-| `tests/` | Automatic tests |
+| `tests/` | Automatic tests, explained above |
 
 Suggestions and bug reports are welcome as issues.
 
