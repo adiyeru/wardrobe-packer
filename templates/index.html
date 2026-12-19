@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wardrobe Packer</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cpath d='M17 9 9 13 5 22 11 25 14 21V40H34V21L37 25 43 22 39 13 31 9Q24 15 17 9Z' fill='%23F2B632' stroke='%2317332D' stroke-width='3'/%3E%3C/svg%3E">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <pattern id="stripes" width="6" height="6" patternUnits="userSpaceOnUse"><rect width="6" height="2.4" fill="#fff" opacity=".8"/></pattern>
+  <pattern id="checks" width="8" height="8" patternUnits="userSpaceOnUse"><path d="M0 2H8M2 0V8" stroke="#fff" stroke-width="2" opacity=".55"/><path d="M0 6H8M6 0V8" stroke="#000" stroke-width="1" opacity=".3"/></pattern>
+  <pattern id="floral" width="10" height="10" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1.8" fill="#fff" opacity=".85"/><circle cx="8" cy="8" r="1.4" fill="#fff" opacity=".6"/></pattern>
+  <pattern id="other" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="2" height="7" fill="#fff" opacity=".5"/></pattern>
+</defs></svg>
+
+<div class="bar">
+  <a class="brand" href="/">Wardrobe Packer</a>
+  <label class="inline">Wardrobe
+    <select id="wardrobe">{% for key, label in wardrobes.items() %}<option value="{{ key }}">{{ label }}</option>{% endfor %}</select>
+  </label>
+  <button type="button" class="quiet" data-action="example">Load example</button>
+  <button type="button" class="quiet" data-action="new">New trip</button>
+</div>
+
+<main>
+  <div id="problems" role="alert" hidden></div>
+  <p id="status" role="status" aria-live="polite"></p>
+
+  <section id="start">
+    <h1>Pack less, and always know what to wear.</h1>
+    <p>Tell the app where you are going and what you plan to do. It shows what to pack from your own wardrobe, and what to wear each morning, afternoon and evening.</p>
+    <p class="buttons">
+      <button type="button" class="main" data-action="new">New trip</button>
+      <button type="button" class="quiet" data-action="example">Load example</button>
+      {% if last %}<button type="button" class="quiet" data-action="last">Open my last trip</button>{% endif %}
+    </p>
+  </section>
+
+  <form id="form" hidden novalidate>
+    <h1>Plan your trip</h1>
+    <p>Only the places and dates are required.</p>
+
+    <fieldset>
+      <legend>Where, when and what</legend>
+      <label class="short">Trip type
+        <select id="type"></select>
+      </label>
+      <p class="help">Choosing a type ticks its usual activities in every place. You can change them.</p>
+      <div id="places"></div>
+      <button type="button" class="quiet" data-action="add-place">Add a place</button>
+    </fieldset>
+
+    <fieldset>
+      <legend>Day by day</legend>
+      <p class="help">Optional. The app puts each activity on a day, with outdoor plans on the driest ones. Change a day if you already have tickets or a reservation.</p>
+      <button type="button" class="quiet" data-action="days">Suggest my days</button>
+      <div id="days"></div>
+    </fieldset>
+
+    <fieldset>
+      <legend>About you</legend>
+      <div class="grid">
+        <label class="check"><input type="checkbox" name="cold"> I get cold quickly</label>
+        <label class="check"><input type="checkbox" name="hot"> I get hot quickly</label>
+        <label>How much will you walk?
+          <select name="walking">{% for key, label in walking.items() %}<option value="{{ key }}"{% if key == "hours" %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
+        <label>How do you like to dress on trips?
+          <select name="style">{% for key, label in styles.items() %}<option value="{{ key }}"{% if key == "balanced" %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
+        <label>How much color?
+          <select name="color">{% for key, label in colors.items() %}<option value="{{ key }}"{% if key == "little" %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Your bag</legend>
+      <div class="grid">
+        <label>Bag <select disabled><option>Small trolley</option></select></label>
+        <label>Laundry day (optional) <input type="date" name="laundry"></label>
+        <label class="check"><input type="checkbox" name="spare"> Pack one spare top</label>
+      </div>
+      <details class="choose"><summary>Things I must pack <span id="must-count"></span></summary><div id="must_pack" class="names"></div></details>
+      <details class="choose"><summary>Things to leave at home <span id="leave-count"></span></summary><div id="leave_home" class="names"></div></details>
+    </fieldset>
+
+    <p class="buttons"><button type="submit" class="main">Plan my trip</button></p>
+  </form>
+
+  <div id="plan" hidden></div>
+</main>
+
+<script id="options" type="application/json">{{ options | tojson }}</script>
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>

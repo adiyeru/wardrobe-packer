@@ -1,0 +1,55 @@
+{# A simple drawing for an item without a photo. #}
+{% set long = "M17 8 10 12 4 34 10 36 14 23V41H34V23L38 36 44 34 38 12 31 8Q24 14 17 8Z" %}
+{% set open = "M17 8 10 12 4 34 10 36 14 23V41H34V23L38 36 44 34 38 12 31 8 24 20Z" %}
+{% set legs = "M15 5H33L37 44H27.5L24 18 20.5 44H11Z" %}
+{% set shapes = {
+  "tshirt": ["M17 9 9 13 5 22 11 25 14 21V40H34V21L37 25 43 22 39 13 31 9Q24 15 17 9Z", ""],
+  "tank_top": ["M16 8V14Q16 20 13 22V40H35V22Q32 20 32 14V8H28Q28 18 24 18 20 18 20 8Z", ""],
+  "long_sleeve": [long, ""],
+  "shirt": [long, "M17 8 24 16 31 8M24 16V41M27 22H31"],
+  "blouse": [long, "M19 9Q24 22 29 9M24 17V41"],
+  "thermal_top": [long, "M5 30 11 32M43 30 37 32M14 37H34M18 10Q24 17 30 10"],
+  "thin_sweater": [long, "M14 37H34M5 30 11 32M43 30 37 32"],
+  "thick_sweater": ["M18 4H30V8L31 8 38 12 44 34 38 36 34 23V41H14V23L10 36 4 34 10 12 17 8 18 8Z", "M18 9Q24 12 30 9M14 36H34M5 29 11 31M43 29 37 31M20 18V34M24 18V34M28 18V34"],
+  "cardigan": [open, "M24 20V41M27 25h.1M27 30h.1M27 35h.1"],
+  "fleece": [long, "M18 9V5H30V9M24 8V24M14 37H34"],
+  "vest": ["M17 7 13 11V41H35V11L31 7 24 17Z", "M24 17V41M14 24H34M14 32H34"],
+  "light_jacket": [open, "M24 20V41M14 36H34M17 27H21M27 27H31"],
+  "rain_jacket": [open, "M16 9Q24-2 32 9M24 20V41M17 30H21M27 30H31"],
+  "coat": ["M17 5 10 9 5 33 11 35 14 22V45H34V22L37 35 43 33 38 9 31 5 24 18Z", "M24 18V45M17 30H21M27 30H31M17 5 20 16 24 18 28 16 31 5"],
+  "down_jacket": [open, "M24 20V41M14 25H34M14 31H34M14 37H34M8 20 13 22M40 20 35 22M6 28 11 30M42 28 37 30"],
+  "jeans": [legs, "M14.5 9H33.5M16 9Q17 14 14 15M32 9Q31 14 34 15M24 9V18"],
+  "trousers": [legs, "M14.5 9H33.5M18 12 15 42M30 12 33 42"],
+  "sport_trousers": [legs, "M14.5 9H33.5M16.5 9 13 43M31.5 9 35 43"],
+  "skirt": ["M16 8H32L39 40H9Z", "M15.5 12H32.5M20 12 17 40M28 12 31 40"],
+  "shorts": ["M14 10H34L38 31H26L24 22 22 31H10Z", "M13.5 14H34.5M24 14V22"],
+  "dress": ["M18 5 15 11 18 21 9 43H39L30 21 33 11 30 5Q24 13 18 5Z", "M18 21H30"],
+  "tights": ["M15 5H33L32 36 34 43H26L24 16 22 43H14L16 36Z", "M17 9H31"],
+  "sneakers": ["M5 18H16Q20 25 29 27 43 28 43 34V38H5Z", "M5 34H43M18 24 22 21M22 26 26 23"],
+  "sport_shoes": ["M5 17 16 18Q20 25 29 27 44 28 44 35 44 39 40 39H5Z", "M5 34H44M12 34 18 24M17 34 23 26M22 34 28 28"],
+  "boots": ["M12 6H27V25Q41 27 41 35V40H12Z", "M12 36H41M22 12H27M22 17H27M22 22H27"],
+  "hiking_shoes": ["M9 12H24V23Q41 26 41 34V40H9Z", "M9 35H41M14 35V40M20 35V40M26 35V40M32 35V40M18 16H24M19 20H24M24 25 28 21"],
+  "dress_shoes": ["M6 15Q16 17 24 27 32 32 43 33 43 38 38 38H28Q18 36 13 26L11 41H8Z", ""],
+  "sandals": ["M5 34Q24 29 43 34V39H5Z", "M10 33Q17 14 24 32M28 32Q33 22 39 33"],
+  "flip_flops": ["M5 34Q24 30 43 34V39H5Z", "M14 33Q26 20 34 32M34 32Q32 26 26 33"],
+  "hat": ["M10 31Q10 12 24 12 38 12 38 31ZM8 29H40V37H8ZM20 10A4 4 0 1 0 28 10 4 4 0 1 0 20 10Z", "M16 29V37M24 29V37M32 29V37"],
+  "sun_hat": ["M13 31Q13 13 24 13 35 13 35 31ZM3 32Q24 24 45 32 24 42 3 32Z", "M13 28Q24 32 35 28"],
+  "scarf": ["M12 9Q24 17 36 9V18Q33 21 30 21V42H21V22Q14 21 12 18Z", "M21 37H30M24 37V42M27 37V42"],
+  "gloves": ["M16 42V27L9 21 12 16 17 20V10Q24 4 32 10V42Z", "M16 36H32M22 10V20M27 10V20"],
+  "umbrella": ["M5 25Q8 6 24 6 40 6 43 25 38 21 33.5 25 29 21 24 25 19 21 14.5 25 10 21 5 25Z", "M24 25V39Q24 43 28 43 31 43 31 39M24 3V6"],
+  "day_bag": ["M10 21H38V36Q38 41 33 41H15Q10 41 10 36Z", "M14 21Q16 4 24 4 32 4 34 21M10 28H38M24 28V32"],
+  "evening_bag": ["M9 22H39V38H9Z", "M9 22 24 32 39 22M14 22Q24 4 34 22"],
+  "swimsuit": ["M16 6V14Q11 22 14 28 18 32 19 41H29Q30 32 34 28 37 22 32 14V6H28Q28 17 24 17 20 17 20 6Z", ""],
+  "cover_up": ["M17 7 6 18 11 24 15 21 10 43H38L33 21 37 24 42 18 31 7Q24 15 17 7Z", ""]
+} %}
+{% macro draw(item) %}
+{% set shape = shapes[item.category] %}
+<svg viewBox="0 0 48 48" aria-hidden="true" stroke-linejoin="round" stroke-linecap="round">
+<path d="{{ shape[0] }}" fill="{{ item.hex }}" class="outline"/>
+{% if item.pattern != "plain" %}<path d="{{ shape[0] }}" fill="url(#{{ item.pattern }})" class="outline"/>{% endif %}
+<path d="{{ shape[1] }}" fill="none" class="detail"/>
+</svg>
+{% endmacro %}
+{% macro picture(item, wardrobe) %}
+<span class="picture">{% if item.photo %}<img src="{{ url_for('photo', name=wardrobe, photo=item.photo) }}" alt="" loading="lazy">{% else %}{{ draw(item) }}{% endif %}</span>
+{% endmacro %}

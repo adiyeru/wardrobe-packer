@@ -1,0 +1,81 @@
+{% from "drawing.html" import picture %}
+{% set first, last = plan.days[0].date, plan.days[-1].date %}
+<header class="plan-head">
+  <div>
+    <h1>{{ plan.trip.segments | map(attribute="place") | join(" and ") }}</h1>
+    <p>{{ first.day }} {{ first.strftime("%B") }} to {{ last.day }} {{ last.strftime("%B %Y") }}, {{ plan.packed | length }} things to pack</p>
+  </div>
+  <button type="button" class="quiet" data-action="edit">Change the trip</button>
+</header>
+
+{% if "example" in sources %}<p class="note">This is the example trip. Its weather is made up, close to the January averages.</p>{% endif %}
+{% if "estimate" in sources %}<p class="note"><b>Estimate.</b> {{ "Some of the days are" if "forecast" in sources else "The trip is" }} more than 16 days away, so the app used the same dates in the last five years. Plan again about two weeks before you leave.</p>{% endif %}
+{% for note in plan.notes %}<p class="note">{{ note }}</p>{% endfor %}
+
+<div class="columns">
+  <section class="pack" aria-labelledby="pack-title">
+    <h2 id="pack-title">What to pack</h2>
+    {% if missing %}
+    <div class="missing">
+      <h3>Missing from your wardrobe</h3>
+      <ul>{% for what, when, solution in missing %}<li><b>{{ what }}</b>{% if when %} ({{ when }}){% endif %}: {{ solution }}.</li>{% endfor %}</ul>
+    </div>
+    {% endif %}
+    {% for need, items in rows %}
+    <h3>{{ need }}</h3>
+    <ul class="things">
+      {% for item in items %}
+      <li><label class="thing">
+        <input type="checkbox" data-pack="{{ item.name }}">
+        {{ picture(item, wardrobe) }}
+        <span>{{ item.name }}{% if item.name in on_the_way %}<small>Wear it on the way</small>{% elif plan.spare and item.name == plan.spare.name %}<small>Spare</small>{% endif %}</span>
+      </label></li>
+      {% endfor %}
+    </ul>
+    {% endfor %}
+    <h3>Not from the wardrobe table</h3>
+    <ul class="basics">{% for thing in basics %}<li><label><input type="checkbox" data-pack="{{ thing }}"> {{ thing }}</label></li>{% endfor %}</ul>
+  </section>
+
+  <section class="days" aria-labelledby="days-title">
+    <h2 id="days-title">What to wear</h2>
+    {% for view in days %}
+    <article class="day">
+      <h3 class="tag">{{ view.day.date.strftime("%A") }} {{ view.day.date.day }} {{ view.day.date.strftime("%B") }}<span>{{ view.day.place }}</span></h3>
+      {% if view.laundry %}<p class="laundry">Laundry day. Tomorrow your clothes count as clean again.</p>{% endif %}
+      {% for part in view.parts %}
+      {% set w = part.weather %}
+      <section class="part">
+        <div class="when">
+          <h4>{{ part.part | capitalize }}</h4>
+          <p class="hours">{{ {"morning": "8:00 to 12:00", "afternoon": "12:00 to 18:00", "evening": "18:00 to 24:00"}[part.part] }}</p>
+          <p class="feels">{{ w.feels | round | int }}°<span>feels like</span></p>
+          <p class="sky">{{ "Rain likely" if w.wet else "Dry" }}{% if w.gust >= 35 %}, windy{% endif %}{% if w.source == "estimate" %}<br><span class="badge">Estimate</span>{% endif %}</p>
+        </div>
+        <div class="outfit">
+          <p class="activity">{{ part.title }}</p>
+          <p class="general">{{ part.general }}</p>
+          <ul class="look">
+            {% for item in part["items"] %}<li>{{ picture(item, wardrobe) }}<span>{{ item.name }}</span></li>{% endfor %}
+          </ul>
+          <p class="why">{{ part.why }}{% if part.carry %} Carry the {{ part.carry.name }}.{% endif %}{% if part.again %} Worn one more day than planned: {{ part.again | join(", ") }}.{% endif %}</p>
+          <div class="actions">
+            <button type="button" class="quiet" data-action="swap" data-number="{{ part.number }}" aria-label="Swap the outfit for {{ view.day.date.strftime('%A') }} {{ part.part }}">Swap</button>
+            {% if w.hours %}
+            <details>
+              <summary>Hour by hour</summary>
+              <table>
+                <thead><tr><th scope="col">Time</th><th scope="col">Feels like</th><th scope="col">Rain</th><th scope="col">Wind gusts</th></tr></thead>
+                <tbody>{% for hour in w.hours %}<tr><th scope="row">{{ hour.hour }}:00</th><td>{{ hour.feels | round | int }} °C</td><td>{{ "%.1f" | format(hour.rain) }} mm</td><td>{{ hour.gust | round | int }} km/h</td></tr>{% endfor %}</tbody>
+              </table>
+              {% if w.loaded %}<p class="hours">Forecast loaded on {{ w.loaded | replace("T", " at ") }}</p>{% endif %}
+            </details>
+            {% endif %}
+          </div>
+        </div>
+      </section>
+      {% endfor %}
+    </article>
+    {% endfor %}
+  </section>
+</div>

@@ -1,0 +1,7 @@
+# Your own wardrobe, photos, trips and saved weather stay on your computer
+data/my/
+
+__pycache__/
+.pytest_cache/
+.venv/
+.DS_Store

@@ -1,0 +1,47 @@
+{
+  "example": true,
+  "segments": [
+    {
+      "place": "Florence",
+      "label": "Florence, Tuscany, Italy",
+      "latitude": 43.77925,
+      "longitude": 11.24626,
+      "start": "2027-01-24",
+      "end": "2027-01-27",
+      "travel": "plane",
+      "activities": {
+        "walking_tour": 1,
+        "museum": 1,
+        "church": 1,
+        "street_market": 1,
+        "shopping": 1,
+        "restaurant": 1
+      }
+    },
+    {
+      "place": "Milan",
+      "label": "Milan, Lombardy, Italy",
+      "latitude": 45.46427,
+      "longitude": 9.18951,
+      "start": "2027-01-27",
+      "end": "2027-01-29",
+      "travel": "train",
+      "activities": {
+        "walking_tour": 1,
+        "museum": 1,
+        "shopping": 1,
+        "cafe": 1,
+        "restaurant": 1
+      }
+    }
+  ],
+  "cold": true,
+  "hot": true,
+  "walking": "most",
+  "style": "balanced",
+  "color": "little",
+  "laundry": "",
+  "spare": false,
+  "must_pack": [],
+  "leave_home": []
+}

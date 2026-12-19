@@ -1,0 +1,39 @@
+category,label,slot,warmth,windproof,rain,formality,comfort,sporty,wears
+tank_top,tank top,top,1,no,0,1,3,no,2
+tshirt,T-shirt,top,1,no,0,1,3,no,2
+long_sleeve,long-sleeved top,top,2,no,0,1,3,no,2
+shirt,shirt,top,2,no,0,2,3,no,2
+blouse,blouse,top,2,no,0,2,3,no,2
+thermal_top,thermal top,under,2,no,0,1,3,no,2
+tights,tights,legs,1,no,0,2,3,no,2
+dress,dress,dress,2,no,0,2,3,no,2
+jeans,jeans,bottom,2,no,0,1,3,no,4
+trousers,trousers,bottom,2,no,0,2,3,no,4
+sport_trousers,sports trousers,bottom,2,no,0,1,3,yes,4
+skirt,skirt,bottom,1,no,0,2,3,no,4
+shorts,shorts,bottom,1,no,0,1,3,no,4
+thin_sweater,thin sweater,mid,3,no,0,2,3,no,
+thick_sweater,thick sweater,mid,4,no,0,1,3,no,
+cardigan,cardigan,mid,3,no,0,2,3,no,
+fleece,fleece,mid,3,no,0,1,3,yes,
+vest,vest,mid,2,no,0,1,3,no,
+light_jacket,light jacket,outer,3,no,0,2,3,no,
+rain_jacket,rain jacket,outer,2,yes,2,1,3,no,
+coat,coat,outer,5,no,0,2,3,no,
+down_jacket,down jacket,outer,5,yes,1,1,3,no,
+sneakers,sneakers,shoes,2,no,0,1,3,no,
+sport_shoes,sports shoes,shoes,2,no,0,1,3,yes,
+boots,boots,shoes,3,yes,1,2,3,no,
+hiking_shoes,hiking shoes,shoes,3,yes,2,1,3,yes,
+dress_shoes,dress shoes,shoes,2,no,0,3,1,no,
+sandals,sandals,shoes,1,no,0,1,2,no,
+flip_flops,flip-flops,shoes,1,no,0,1,1,no,
+hat,warm hat,hat,2,no,0,1,3,no,
+sun_hat,sun hat,sun_hat,1,no,0,1,3,no,
+scarf,scarf,scarf,2,no,0,2,3,no,
+gloves,gloves,gloves,2,no,0,2,3,no,
+umbrella,umbrella,umbrella,1,no,2,2,3,no,
+day_bag,day bag,day_bag,1,no,0,1,3,no,
+evening_bag,evening bag,evening_bag,1,no,0,2,3,no,
+swimsuit,swimsuit,swimsuit,1,no,0,1,3,no,
+cover_up,beach cover-up,cover_up,1,no,0,1,3,no,
