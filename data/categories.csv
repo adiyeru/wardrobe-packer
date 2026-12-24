@@ -7,6 +7,7 @@ blouse,blouse,top,2,no,0,2,3,no,2
 thermal_top,thermal top,under,2,no,0,1,3,no,2
 tights,tights,legs,1,no,0,2,3,no,2
 dress,dress,dress,2,no,0,2,3,no,2
+jumpsuit,jumpsuit,dress,2,no,0,1,3,no,2
 jeans,jeans,bottom,2,no,0,1,3,no,4
 trousers,trousers,bottom,2,no,0,2,3,no,4
 sport_trousers,sports trousers,bottom,2,no,0,1,3,yes,4

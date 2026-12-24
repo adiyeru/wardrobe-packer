@@ -274,7 +274,15 @@ async function swapOutfit(button) {
 
 // ---------- clicks ----------
 
+function toggleHelp(open) {
+  const box = $("#help");
+  box.hidden = open === undefined ? !box.hidden : !open;
+  $("[data-action=help]").setAttribute("aria-expanded", String(!box.hidden));
+  if (!box.hidden) box.scrollIntoView({ block: "nearest" });
+}
+
 const actions = {
+  help: () => toggleHelp(),
   new: () => { showProblems([]); fillForm({}); show("form"); },
   edit: () => show("form"),
   "add-place": () => { addPlace(); changed(); },
@@ -296,11 +304,44 @@ async function openTrip(name, button) {
   if (name === "example") await plan(button);
 }
 
+async function uploadWardrobe(event) {
+  event.preventDefault();
+  const files = event.target.elements.files;
+  const notes = $("#upload-notes");
+  notes.replaceChildren();
+  if (!files.files.length) {
+    showProblems(["Choose your wardrobe table (.csv) first, and its photos if you have them."]);
+    return;
+  }
+  const body = new FormData(event.target);
+  await busy($("button[type=submit]", event.target), "Uploading...", async () => {
+    showProblems([]);
+    let answer;
+    try {
+      answer = await fetch("/api/upload", { method: "POST", body });
+    } catch {
+      showProblems(["The app does not answer. Check that it is still running in the terminal."]);
+      return;
+    }
+    const data = await answer.json().catch(() => null);
+    if (!answer.ok || !data) {
+      showProblems(data?.problems || ["The upload did not work. The terminal shows the details."]);
+      return;
+    }
+    notes.replaceChildren(...data.notes.map((text) => make("li", { textContent: text })));
+    files.value = "";
+    $("#wardrobe").value = "my";
+    await loadNames();
+    say("Your wardrobe is ready. Plan a trip to use it.");
+  });
+}
+
 document.addEventListener("click", (event) => {
   const button = event.target.closest("[data-action]");
   if (button) actions[button.dataset.action](button);
 });
 form.addEventListener("submit", (event) => { event.preventDefault(); plan($("button[type=submit]", form)); });
+$("#upload").addEventListener("submit", uploadWardrobe);
 places.addEventListener("change", changed);
 planBox.addEventListener("change", savePacked);
 form.addEventListener("change", (event) => { if (event.target.closest(".names")) countNames(); });
@@ -312,6 +353,7 @@ $("#type").addEventListener("change", () => {
 });
 $("#wardrobe").addEventListener("change", async () => {
   const works = await loadNames();
+  if (!works && $("#wardrobe").value === "my") toggleHelp(true);  // no file yet: show how to add one
   if (works && !planBox.hidden) plan($("[data-action=edit]"));
 });
 loadNames();

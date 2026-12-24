@@ -63,8 +63,75 @@ def test_my_wardrobe_explains_what_to_do(client, tmp_path, monkeypatch):
     monkeypatch.setattr(web, "DATA", tmp_path)
     answer = client.get("/api/wardrobe/my")
     assert answer.status_code == 400 and "wardrobe.csv" in answer.json["problems"][0]
+    assert "CSV UTF-8" in answer.json["problems"][0]
+
+
+def test_page_explains_how_to_add_a_wardrobe(client):
+    page = client.get("/").text
+    assert "How to add my wardrobe" in page and "data/my/wardrobe.csv" in page and "CSV UTF-8" in page
+
+
+def test_a_new_wardrobe_file_works_without_a_restart(client, tmp_path, monkeypatch):
+    monkeypatch.setattr(web, "DATA", tmp_path)
+    assert client.get("/api/wardrobe/my").status_code == 400
+    (tmp_path / "my").mkdir()
+    (tmp_path / "my" / "wardrobe.csv").write_text("name,category,color\nT,tshirt,red\n", encoding="utf-8")
+    assert client.get("/api/wardrobe/my").json["items"] == ["T"]
 
 
 def test_photos_stay_inside_their_folder(client):
     assert client.get("/photo/example/../wardrobe.csv").status_code == 404
     assert client.get("/photo/other/a.png").status_code == 404
+
+
+def send(client, *files):
+    import io
+    return client.post("/api/upload", data={"files": [(io.BytesIO(content), name) for name, content in files]},
+                       content_type="multipart/form-data")
+
+
+TABLE = b"name,category,color,photo\nRed top,tshirt,red,top.png\nJeans,jeans,blue,\nShoes,sneakers,white,shoes.png\n"
+
+
+def test_upload_saves_table_and_photos(client, tmp_path, monkeypatch):
+    monkeypatch.setattr(web, "DATA", tmp_path)
+    answer = send(client, ("wardrobe.csv", TABLE), ("top.png", b"\x89PNG photo"), ("extra.jpg", b"photo"))
+    assert answer.status_code == 200 and answer.json["items"] == 3
+    assert (tmp_path / "my" / "photos" / "top.png").read_bytes() == b"\x89PNG photo"
+    notes = " ".join(answer.json["notes"])
+    assert "Shoes" in notes and "extra.jpg" in notes
+    assert client.get("/api/wardrobe/my").json["items"] == ["Red top", "Jeans", "Shoes"]
+
+
+def test_upload_keeps_a_backup(client, tmp_path, monkeypatch):
+    monkeypatch.setattr(web, "DATA", tmp_path)
+    send(client, ("first.csv", TABLE))
+    answer = send(client, ("second.csv", b"name,category,color\nCoat,coat,black\n"))
+    assert "backup" in " ".join(answer.json["notes"])
+    assert (tmp_path / "my" / "wardrobe_backup.csv").read_bytes() == TABLE
+
+
+def test_a_table_with_problems_changes_nothing(client, tmp_path, monkeypatch):
+    monkeypatch.setattr(web, "DATA", tmp_path)
+    send(client, ("wardrobe.csv", TABLE))
+    answer = send(client, ("wardrobe.csv", b"name,category,color\nCoat,cote,black\n"), ("new.png", b"photo"))
+    assert answer.status_code == 400 and "Did you mean 'coat'" in answer.json["problems"][0]
+    assert (tmp_path / "my" / "wardrobe.csv").read_bytes() == TABLE
+    assert not (tmp_path / "my" / "photos" / "new.png").exists()
+
+
+def test_upload_explains_wrong_files(client, tmp_path, monkeypatch):
+    monkeypatch.setattr(web, "DATA", tmp_path)
+    problems = " ".join(send(client, ("wardrobe.xlsx", b"PK"), ("photo.heic", b"x")).json["problems"])
+    assert "one wardrobe table" in problems and "CSV UTF-8" in problems and ".heic" in problems
+    assert "only one" in send(client, ("a.csv", TABLE), ("b.csv", TABLE)).json["problems"][0]
+
+
+def test_upload_never_writes_outside_its_folder(client, tmp_path, monkeypatch):
+    monkeypatch.setattr(web, "DATA", tmp_path / "data")
+    assert send(client, ("wardrobe.csv", TABLE), ("../../evil.png", b"x")).status_code == 200
+    send(client, ("wardrobe.csv", TABLE), ("..\\..\\evil2.png", b"x"))  # saved inside, or refused
+    assert not list(tmp_path.glob("evil*")) and not list((tmp_path / "data").glob("evil*"))
+    assert (tmp_path / "data" / "my" / "photos" / "evil.png").exists()
+    answer = send(client, ("wardrobe.csv", TABLE), ("a<b>.png", b"x"))
+    assert answer.status_code == 400 and "rename it" in answer.json["problems"][0]

@@ -20,3 +20,5 @@ I worked with Claude in Hebrew. These are the main requests, shortened and trans
 - After a hike or a day at the beach, the evening now gets its own fresh outfit.
 - Another student suggested three activities: a bike tour, a winery and a very fancy restaurant. Each one got its own clothing rules and tests.
 - Trying a real wardrobe of more than 100 items showed two weak spots: only the first sweaters in the table were considered, and most outfits were black. Both were fixed.
+- A second reviewer could not find where to load the wardrobe file. The page now has a "How to add my wardrobe" button, and it opens by itself when there is no file yet.
+- Then an upload button for the table and photos together. It checks the table before it changes anything, and keeps the previous table as a backup.

@@ -200,10 +200,20 @@ Three ways to fill in the form. The first one is the example in the app.
 
 You need one table, and preferably one photo per item. **You do not edit any code.**
 
+**The easy way: upload it in the app**
+
+1. Copy `data/example/wardrobe.csv` somewhere convenient, open it in Excel or Google Sheets, and replace the rows with your own items. Save it as **CSV UTF-8**, not as an Excel workbook.
+2. In the app, click **How to add my wardrobe** at the top.
+3. Under **Or upload it here**, choose the table and its photos together, and click **Upload my wardrobe**.
+
+The app checks the table first. If something is wrong, it tells you the row and changes nothing. If it is fine, the files are copied into `data/my` on your computer, and a table you uploaded before is kept as `data/my/wardrobe_backup.csv`. It also tells you which items name a photo that it can't find. Photos can be `.png`, `.jpg`, `.webp` or `.gif`, up to 300 MB in one upload.
+
+**Or put the files there yourself**
+
 1. Copy `data/example/wardrobe.csv` to `data/my/wardrobe.csv`.
-2. Open it in Excel or Google Sheets and replace the rows with your own items. Save it as CSV.
+2. Open it in Excel or Google Sheets and replace the rows with your own items. Save it as **CSV UTF-8**, not as an Excel workbook.
 3. Put your photos in `data/my/photos`.
-4. Restart the app and choose **My wardrobe** at the top of the page.
+4. Choose **My wardrobe** at the top of the page. You don't need to restart the app.
 
 Include shoes, hats, scarves, gloves, bags and umbrellas. For a winter trip, 25 to 40 items are a good start.
 
@@ -239,7 +249,7 @@ Only the first three columns are required. If you leave another column empty, th
 | --- | --- |
 | Tops | `tank_top`, `tshirt`, `long_sleeve`, `shirt`, `blouse` |
 | Under layer | `thermal_top`, `tights` |
-| Dresses | `dress` |
+| Dresses and jumpsuits | `dress`, `jumpsuit` |
 | Bottoms | `jeans`, `trousers`, `sport_trousers`, `skirt`, `shorts` |
 | Warm layers | `thin_sweater`, `thick_sweater`, `cardigan`, `fleece`, `vest` |
 | Outer layer | `light_jacket`, `rain_jacket`, `coat`, `down_jacket` |
@@ -353,7 +363,8 @@ In a city, an umbrella is enough unless the wind is strong. On hikes, bike rides
 - [ ] Hot weather: rules tuned on real hot days, with light fabrics and more sun protection
 - [ ] Trekking for several days, with a backpack. Full-day hikes already work
 - [ ] Color schemes
-- [ ] Add and edit clothes on the page
+- [x] Upload the wardrobe table and photos on the page
+- [ ] Add and edit single items on the page
 - [ ] Suggest the category and color from a photo
 
 ## Questions and problems

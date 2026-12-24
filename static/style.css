@@ -15,6 +15,18 @@ h2 { font-size: 22px; margin-bottom: 12px; }
 .bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; padding: 12px 20px; background: var(--ink); color: #fff; }
 .brand { font-weight: 700; color: #fff; text-decoration: none; margin-right: auto; font-size: 18px; }
 .inline { display: flex; align-items: center; gap: 8px; }
+.help-box { max-width: 1240px; margin: 16px auto 0; padding: 18px 22px; background: var(--paper); border-left: 6px solid var(--tag); border-radius: 0; }
+.help-box h2 { margin-bottom: 8px; }
+.help-box ol { margin: 10px 0; padding-left: 22px; }
+.help-box li + li { margin-top: 6px; }
+.help-box button { margin-top: 12px; }
+.help-box h3 { margin: 16px 0 4px; font-size: 17px; }
+.upload { display: flex; flex-wrap: wrap; gap: 12px 16px; align-items: end; margin-top: 10px; }
+.upload input[type=file] { font: inherit; max-width: 100%; }
+.upload-notes { margin: 10px 0 0; padding-left: 20px; }
+.upload-notes:empty { display: none; }
+kbd { font: 14px var(--mono, monospace); background: var(--tile); border-radius: 4px; padding: 1px 5px; }
+.help-box code { background: var(--tile); padding: 1px 5px; border-radius: 4px; }
 
 button, select, input[type=text], input[type=date], input[type=number] { font: inherit; color: var(--ink); border-radius: 8px; border: 1px solid #8da39b; background: #fff; padding: 8px 12px; min-height: 42px; }
 button { cursor: pointer; font-weight: 600; }

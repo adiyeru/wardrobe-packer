@@ -5,6 +5,9 @@ Start it with:  python app.py
 
 import argparse
 import json
+import re
+import shutil
+import tempfile
 import uuid
 from pathlib import Path
 
@@ -19,7 +22,11 @@ DATA = Path(__file__).parent / "data"
 LAST_TRIP = DATA / "my" / "last_trip.json"
 WARDROBES = {"example": "Example wardrobe", "my": "My wardrobe"}
 
+PHOTO_TYPES = {".png", ".jpg", ".jpeg", ".webp", ".gif"}  # types that every browser can show
+SAFE_NAME = re.compile(r"^[\w .()-]+$")  # letters of any language, digits, spaces and . ( ) - _
+
 app = Flask(__name__)
+app.config["MAX_CONTENT_LENGTH"] = 300 * 1024 * 1024  # 300 MB for one upload
 current = {"id": None, "plan": None, "wardrobe": "example"}  # the app serves one person
 
 
@@ -28,8 +35,9 @@ def open_wardrobe(name):
         name = "example"
     folder = DATA / name
     if name == "my" and not (folder / "wardrobe.csv").is_file():
-        raise WardrobeError(["There is no wardrobe of your own yet. Copy data/example/wardrobe.csv to data/my/wardrobe.csv "
-                             "and replace the rows with your own items. The README explains each column."])
+        raise WardrobeError(["There is no wardrobe of your own yet. Copy data/example/wardrobe.csv to data/my/wardrobe.csv, "
+                             "replace the rows with your own items and save it as CSV UTF-8. "
+                             "Click \"How to add my wardrobe\" at the top for the steps."])
     return load_wardrobe(folder / "wardrobe.csv", folder / "photos")
 
 
@@ -64,6 +72,70 @@ def home():
 @app.get("/api/wardrobe/<name>")
 def wardrobe_names(name):
     return jsonify(items=[item.name for item in open_wardrobe(name)])
+
+
+@app.post("/api/upload")
+def upload():
+    """Save an uploaded wardrobe table and its photos in data/my.
+
+    The table is checked first. If it has problems, nothing is changed. An older table is kept
+    as wardrobe_backup.csv, and a photo with the same name as an old one replaces it.
+    """
+    files = [file for file in request.files.getlist("files") if file.filename]
+    tables, photos, problems = [], [], []
+    for file in files:
+        name = file.filename.replace("\\", "/").split("/")[-1]  # a browser may send a folder too
+        kind = Path(name).suffix.lower()
+        if kind == ".csv":
+            tables.append(file)
+        elif kind in (".xlsx", ".xls"):
+            problems.append(f"{name} is an Excel workbook. In Excel, choose File, Save As, then CSV UTF-8.")
+        elif kind not in PHOTO_TYPES:
+            problems.append(f"{name}: the app can show only {', '.join(sorted(PHOTO_TYPES))} photos. "
+                            "iPhone photos (.heic) can be converted with remove_background.py.")
+        elif not SAFE_NAME.match(name) or name.startswith("."):
+            problems.append(f"{name}: rename it with letters, digits, spaces and - _ . ( ) only.")
+        else:
+            photos.append((name, file))
+    if len(tables) != 1:
+        problems.insert(0, "Choose one wardrobe table (a .csv file), together with its photos."
+                        if not tables else "Choose only one wardrobe table (.csv) at a time.")
+    if problems:
+        return problem(problems)
+
+    folder = DATA / "my"
+    with tempfile.TemporaryDirectory() as temporary:
+        table = Path(temporary) / "wardrobe.csv"
+        tables[0].save(table)
+        items = load_wardrobe(table)  # raises WardrobeError, and then nothing is changed
+        (folder / "photos").mkdir(parents=True, exist_ok=True)
+        backup = (folder / "wardrobe.csv").is_file()
+        if backup:
+            shutil.copyfile(folder / "wardrobe.csv", folder / "wardrobe_backup.csv")
+        shutil.copyfile(table, folder / "wardrobe.csv")
+    for name, file in photos:
+        file.save(folder / "photos" / name)
+
+    no_photo = [item.name for item in items if item.photo and not (folder / "photos" / item.photo).is_file()]
+    used = {item.photo for item in items}
+    unused = [name for name, _ in photos if name not in used]
+    plural = lambda count, word: f"{count} {word}" + ("" if count == 1 else "s")
+    notes = [f"Saved {plural(len(items), 'item')} and {plural(len(photos), 'photo')}."]
+    if backup:
+        notes.append("Your previous table is kept as data/my/wardrobe_backup.csv.")
+    if no_photo:
+        notes.append(f"{plural(len(no_photo), 'item')} name a photo that is not in data/my/photos, so they get a drawing: "
+                     + ", ".join(no_photo[:5]) + (" and more." if len(no_photo) > 5 else "."))
+    if unused:
+        notes.append(f"{plural(len(unused), 'photo')} {'is' if len(unused) == 1 else 'are'} not named in the photo column of the table: "
+                     + ", ".join(unused[:5]) + (" and more." if len(unused) > 5 else "."))
+    return jsonify(items=len(items), notes=notes)
+
+
+@app.errorhandler(413)
+def too_large(error):
+    return problem("These files are larger than 300 MB together. Upload the table with fewer photos, "
+                   "and add the other photos in a second upload with the same table.", 413)
 
 
 @app.get("/api/places")
