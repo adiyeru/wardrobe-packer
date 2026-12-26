@@ -5,13 +5,18 @@ partial plans. A plan costs points for every item it packs and for every rule it
 prefers to use things again. At the end it tries to leave out each item.
 """
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import timedelta
 
 from outfits import (BROKEN, COLD, MISSING, NO_UMBRELLA, NUMBERS, RAIN_READY, SPORTS, WARM_COAT, WINDY, Look, describe, explain,
                      feels_for, list_bases, list_layers, make_occasions, rate_layers)
 from trip import daytime_label, evening_label
 
+# Days before washing in a suitcase. In a trolley the values from data/categories.csv are used.
+SUITCASE_WEARS = {"top": 1, "under": 2, "legs": 2, "dress": 2, "bottom": 2}
+# A suitcase has more room, so each packed item costs less, and repeating an outfit costs more.
+ROOM = {"trolley": 1.0, "suitcase": 0.35}
+REPEAT = {"trolley": 0.3, "suitcase": 3.0}
 PACK_COST = {"top": 1.0, "under": 0.8, "legs": 0.4, "dress": 2.4, "bottom": 1.6, "mid": 1.7, "outer": 3.0, "shoes": 2.6}
 BEAM = 20  # partial plans to keep
 ORDER = ["hat", "sun_hat", "scarf", "outer", "mid", "top", "dress", "under", "bottom", "legs", "gloves", "shoes",
@@ -43,14 +48,26 @@ class Plan:
     accessories: dict  # slot: item
     carry: dict  # occasion number: rain jacket to carry
     extras: list  # items for pool, spa and sport
-    spare: object
+    spares: list  # spare clothes, for spills and surprises
     missing: dict  # code or text: days
     notes: list
     packed: list = field(default_factory=list)  # everything on the packing list
     seen: dict = field(default_factory=dict)  # occasion number: outfits already shown by Swap
 
 
+def for_bag(item, trip):
+    """The same item, with the number of days before washing that fits the bag."""
+    if trip.bag == "suitcase" and item.slot in SUITCASE_WEARS:
+        return replace(item, wears=SUITCASE_WEARS[item.slot])
+    return item
+
+
+def pack_cost(item, trip):
+    return PACK_COST[item.slot] * ROOM[trip.bag]
+
+
 def make_plan(trip, days, weather, wardrobe, notes=()):
+    wardrobe = [for_bag(item, trip) for item in wardrobe]
     away = set(trip.leave_home)
     items = [item for item in wardrobe if item.name not in away]
     check_enough(items)
@@ -67,7 +84,7 @@ def make_plan(trip, days, weather, wardrobe, notes=()):
                 state = other
 
     plan = Plan(trip, days, weather, {item.name: item for item in wardrobe}, occasions, state.looks,
-                accessories, {}, [], None, {}, list(notes))
+                accessories, {}, [], [], {}, list(notes))
     add_rain_layers(plan, items)
     add_extras(plan, items)
     add_spare(plan, items)
@@ -145,7 +162,7 @@ def base_cost(base, occasion, state, trip):
     cost, date, period = 0.0, occasion.day.date, laundry_period(trip, occasion.day)
     for item in base.items:
         if item.name not in state.packed:
-            cost += PACK_COST[item.slot]
+            cost += pack_cost(item, trip)
         if item.wears:
             days = state.worn.get((item.name, period), ())
             if date not in days and len(days) >= item.wears:
@@ -153,14 +170,14 @@ def base_cost(base, occasion, state, trip):
     body = {item.name for item in base.items if item.slot in ("top", "dress", "bottom")}
     top = base.items[0].name
     if base.items[0].name not in state.packed:  # a little variety: another color than the tops already packed
-        cost += 0.3 * (base.items[0].color in {look.base.items[0].color for look in state.looks.values()})
+        cost += REPEAT[trip.bag] * (base.items[0].color in {look.base.items[0].color for look in state.looks.values()})
     for look in state.looks.values():
         other = {item.name for item in look.base.items if item.slot in ("top", "dress", "bottom")}
         if look.occasion.day.date == date:
             if look.base.items[0].name == top:  # change the top for an evening out
                 cost += 8 if {look.occasion.activity, occasion.activity} & (SPORTS | {"beach"}) else 0.8
         elif body == other:
-            cost += 0.3
+            cost += REPEAT[trip.bag]
     return cost
 
 
@@ -174,7 +191,7 @@ def add_layers(number, occasion, base, packed, layer_sets, trip, accessories, me
         best = None
         for layer_set in layer_sets:
             rated = rate_layers(layer_set, base, occasion, weather, trip, accessories)
-            cost = rated.penalty + sum(PACK_COST[item.slot] for item in layer_set if item.name not in packed)
+            cost = rated.penalty + sum(pack_cost(item, trip) for item in layer_set if item.name not in packed)
             if first is not None:  # keep using what was chosen for the coldest part
                 cost += sum(1.0 if item.slot == "outer" else 0.4 for item in layer_set if item not in first)
             if best is None or cost < best[0] - 1e-9:
@@ -237,14 +254,18 @@ def add_extras(plan, items):
 
 
 def add_spare(plan, items):
-    if not plan.trip.spare:
+    """A spare top when asked for, and in a suitcase always a spare top and a spare pair of trousers."""
+    if not plan.trip.spare and plan.trip.bag != "suitcase":
         return
     packed = {item.name for item in list_packed(plan)}
-    tops = [item for item in items if item.slot == "top" and item.name not in packed]
     coldest = min(occasion.coldest for occasion in plan.occasions)
-    tops = [item for item in tops if item.category != "tank_top" or coldest >= 18] or tops
-    if tops:
-        plan.spare = min(tops, key=lambda item: (not item.favorite, item.bright, item.pattern != "plain", -item.formality, item.name))
+    wanted = [("top", ())] + ([("bottom", ("shorts",) if coldest < 20 else ())] if plan.trip.bag == "suitcase" else [])
+    for slot, too_light in wanted:
+        options = [item for item in items if item.slot == slot and item.name not in packed and not item.sporty]
+        options = [item for item in options if item.category not in too_light and (item.category != "tank_top" or coldest >= 18)] or options
+        if options:
+            plan.spares.append(min(options, key=lambda item: (
+                not item.favorite, item.bright, item.pattern != "plain", -item.formality, item.name)))
 
 
 def note_missing(plan, code, day):
@@ -408,7 +429,7 @@ def list_packed(plan):
         for part, weather in look.occasion.parts:
             for item in accessories_for(plan, look.occasion, part, weather):
                 found[item.name] = item
-    for item in [*plan.carry.values(), *plan.extras, plan.spare]:
+    for item in [*plan.carry.values(), *plan.extras, *plan.spares]:
         if item:
             found[item.name] = item
     for name in plan.trip.must_pack:

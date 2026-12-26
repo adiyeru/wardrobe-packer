@@ -99,9 +99,10 @@
     <fieldset>
       <legend>Your bag</legend>
       <div class="grid">
-        <label>Bag <select disabled><option>Small trolley</option></select></label>
+        <label>Bag
+          <select name="bag">{% for key, label in bags.items() %}<option value="{{ key }}">{{ label }}</option>{% endfor %}</select></label>
         <label>Laundry day (optional) <input type="date" name="laundry"></label>
-        <label class="check"><input type="checkbox" name="spare"> Pack one spare top</label>
+        <label class="check"><input type="checkbox" name="spare"> Pack one spare top (a suitcase always gets a spare top and trousers)</label>
       </div>
       <details class="choose"><summary>Things I must pack <span id="must-count"></span></summary><div id="must_pack" class="names"></div></details>
       <details class="choose"><summary>Things to leave at home <span id="leave-count"></span></summary><div id="leave_home" class="names"></div></details>

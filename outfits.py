@@ -208,6 +208,8 @@ def rate_item(item, occasion, trip):
                 need("dressy")
             else:
                 penalty += 1.5 if activity in SHOWS else 0.6
+            if slot == "shoes" and trip.bag == "suitcase" and activity != "club":
+                penalty += 3  # a suitcase has room for evening shoes
         elif not occasion.evening and activity not in WORK and item.formality == 3:
             penalty += 3
         if activity == "winery" and item.formality < 2:

@@ -66,7 +66,7 @@ def home():
         "travel": list(trips.TRAVEL.items()),
     }
     return render_template("index.html", options=options, wardrobes=WARDROBES, last=LAST_TRIP.is_file(),
-                           walking=trips.WALKING, styles=trips.STYLES, colors=trips.COLOR_LEVELS)
+                           walking=trips.WALKING, styles=trips.STYLES, colors=trips.COLOR_LEVELS, bags=trips.BAGS)
 
 
 @app.get("/api/wardrobe/<name>")

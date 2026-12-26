@@ -175,9 +175,9 @@ Outfits follow this plan, so moving the opera also moves the outfit for it. If y
 
 | Field | Choices | What it changes | Default |
 | --- | --- | --- | --- |
-| Bag | Small trolley. Larger bags come later | How often you wear things again | Small trolley |
+| Bag | Small trolley or suitcase | How often you wear things again, and how much variety you get | Small trolley |
 | Laundry day | None, or a date | Clothes count as clean again from the next day | None |
-| Spare top | Yes, no | Adds one top for spills and surprises | No |
+| Spare top | Yes, no | Adds one top for spills and surprises. A suitcase always gets a spare top and a spare pair of trousers | No |
 | Must pack | Pick items from your wardrobe | These are always on the list | None |
 | Leave at home | Pick items from your wardrobe | These are never suggested | None |
 
@@ -194,7 +194,7 @@ Three ways to fill in the form. The first one is the example in the app.
 | **Activities** | Walking tour, museums, churches, market, shopping | Walking tour, beach 2 times, hike 1 time | Meetings 2 times, museum |
 | **Evenings** | Restaurant 1 time in each city | Restaurant 2 times | Concert 1 time |
 | **About you** | Gets cold and hot quickly, walks most of the day | Gets hot quickly, a lot of color | Dressed up |
-| **Bag** | Small trolley | Small trolley, laundry on day 3 | Small trolley, spare top |
+| **Bag** | Small trolley | Suitcase, laundry on day 3 | Small trolley, spare top |
 
 ## Use your own wardrobe
 
@@ -341,12 +341,21 @@ In a city, an umbrella is enough unless the wind is strong. On hikes, bike rides
 
 ### Wearing things again
 
-| Item | Days before washing |
-| --- | --- |
-| Tops, thermal tops and tights | 2 |
-| Trousers, jeans, skirts and shorts | 4 |
-| Dresses | 2 |
-| Sweaters, coats, shoes and accessories | No limit |
+| Item | Small trolley | Suitcase |
+| --- | --- | --- |
+| Tops and tank tops | 2 days | 1 day |
+| Thermal tops and tights | 2 days | 2 days |
+| Dresses | 2 days | 2 days |
+| Trousers, jeans, skirts and shorts | 4 days | 2 days |
+| Sweaters, coats, shoes and accessories | No limit | No limit |
+
+A suitcase also has room for more variety:
+
+- **Evening shoes.** For an evening out, the app prefers dressier shoes than your walking shoes. If your walking shoes are already smart enough, it keeps them.
+- **Less repetition.** The same outfit is not repeated, and tops come in more colors.
+- **A spare outfit.** One spare top and one spare pair of trousers, for spills and surprises.
+
+For the example trip, the trolley takes 17 things and the suitcase takes 24.
 
 ## Limits and next steps
 
@@ -358,7 +367,8 @@ In a city, an umbrella is enough unless the wind is strong. On hikes, bike rides
 
 **Planned**
 
-- [ ] Suitcase and extra-large sizes. Tops are worn once, trousers twice
+- [x] Suitcase size
+- [ ] Extra-large size
 - [ ] Snow and skiing
 - [ ] Hot weather: rules tuned on real hot days, with light fabrics and more sun protection
 - [ ] Trekking for several days, with a backpack. Full-day hikes already work

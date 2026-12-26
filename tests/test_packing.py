@@ -165,7 +165,54 @@ def test_must_pack_and_leave_home(wardrobe):
 
 def test_spare_top(wardrobe):
     plan = make_plan(wardrobe, {"walking_tour": 1}, [COOL] * 2, spare=True)
-    assert plan.spare.slot == "top" and plan.spare.name in names(plan)
+    spare, = plan.spares
+    assert spare.slot == "top" and spare.name in names(plan)
+
+
+def test_suitcase_wears_tops_once(wardrobe):
+    days, activities = [COOL] * 4, {"walking_tour": 1, "restaurant": 1}
+    trolley = make_plan(wardrobe, activities, days)
+    suitcase = make_plan(wardrobe, activities, days, bag="suitcase")
+    assert packing.worn_extra(suitcase) == set()
+    worn = [item.name for look in suitcase.looks.values() for item in look.base.items if item.slot == "top"]
+    tops = {}
+    for look in suitcase.looks.values():
+        for item in look.base.items:
+            if item.slot == "top":
+                tops.setdefault(item.name, set()).add(look.occasion.day.date)
+    assert all(len(dates) == 1 for dates in tops.values())
+    assert len(suitcase.packed) > len(trolley.packed)
+
+
+def test_suitcase_bottoms_twice(wardrobe):
+    plan = make_plan(wardrobe, {"walking_tour": 1}, [COOL] * 6, bag="suitcase")
+    days = {}
+    for look in plan.looks.values():
+        for item in look.base.items:
+            if item.slot == "bottom":
+                days.setdefault(item.name, set()).add(look.occasion.day.date)
+    assert days and all(len(dates) <= 2 for dates in days.values())
+
+
+def test_suitcase_has_evening_shoes(wardrobe):
+    plan = make_plan(wardrobe, {"walking_tour": 1, "restaurant": 1}, [COOL] * 3, bag="suitcase", walking="most")
+    dinner, = [part for part in all_parts(plan) if part["title"] == "Restaurant"]
+    shoes, = [item for item in dinner["items"] if item.slot == "shoes"]
+    assert shoes.formality >= 2
+
+
+def test_suitcase_has_a_spare_top_and_trousers(wardrobe):
+    plan = make_plan(wardrobe, {"walking_tour": 1}, [COOL] * 3, bag="suitcase")
+    assert sorted(item.slot for item in plan.spares) == ["bottom", "top"]
+    assert {item.name for item in plan.spares} <= names(plan)
+
+
+def test_suitcase_repeats_outfits_less(wardrobe):
+    def repeats(plan):
+        bodies = [frozenset(i.name for i in look.base.items if i.slot in ("top", "dress", "bottom")) for look in plan.looks.values()]
+        return len(bodies) - len(set(bodies))
+    days, activities = [COOL] * 6, {"walking_tour": 1}
+    assert repeats(make_plan(wardrobe, activities, days, bag="suitcase")) <= repeats(make_plan(wardrobe, activities, days))
 
 
 def test_laundry_packs_less(wardrobe):

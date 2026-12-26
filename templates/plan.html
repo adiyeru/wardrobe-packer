@@ -3,7 +3,7 @@
 <header class="plan-head">
   <div>
     <h1>{{ plan.trip.segments | map(attribute="place") | join(" and ") }}</h1>
-    <p>{{ first.day }} {{ first.strftime("%B") }} to {{ last.day }} {{ last.strftime("%B %Y") }}, {{ plan.packed | length }} things to pack</p>
+    <p>{{ first.day }} {{ first.strftime("%B") }} to {{ last.day }} {{ last.strftime("%B %Y") }}, {{ plan.packed | length }} things to pack in a {{ "suitcase" if plan.trip.bag == "suitcase" else "small trolley" }}</p>
   </div>
   <button type="button" class="quiet" data-action="edit">Change the trip</button>
 </header>
@@ -28,7 +28,7 @@
       <li><label class="thing">
         <input type="checkbox" data-pack="{{ item.name }}">
         {{ picture(item, wardrobe) }}
-        <span>{{ item.name }}{% if item.name in on_the_way %}<small>Wear it on the way</small>{% elif plan.spare and item.name == plan.spare.name %}<small>Spare</small>{% endif %}</span>
+        <span>{{ item.name }}{% if item.name in on_the_way %}<small>Wear it on the way</small>{% elif item in plan.spares %}<small>Spare</small>{% endif %}</span>
       </label></li>
       {% endfor %}
     </ul>

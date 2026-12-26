@@ -49,6 +49,7 @@ TRIP_TYPES = {
 }
 
 TRAVEL = {"plane": "Plane", "train": "Train", "bus": "Bus", "car": "Car"}
+BAGS = {"trolley": "Small trolley", "suitcase": "Suitcase"}
 WALKING = {"little": "A little", "hours": "A few hours", "most": "Most of the day"}
 STYLES = {"relaxed": "Relaxed", "balanced": "Balanced", "dressed_up": "Dressed up"}
 COLOR_LEVELS = {"neutral": "Neutral", "little": "A little", "lot": "A lot"}
@@ -81,6 +82,7 @@ class Trip:
     color: str = "little"
     laundry: date | None = None
     spare: bool = False
+    bag: str = "trolley"
     must_pack: list = field(default_factory=list)
     leave_home: list = field(default_factory=list)
     example: bool = False
@@ -138,7 +140,7 @@ def read_trip(form):
     return Trip(
         segments=segments, cold=bool(form.get("cold")), hot=bool(form.get("hot")),
         walking=pick(form.get("walking"), WALKING, "hours"), style=pick(form.get("style"), STYLES, "balanced"),
-        color=pick(form.get("color"), COLOR_LEVELS, "little"), laundry=laundry, spare=bool(form.get("spare")),
+        color=pick(form.get("color"), COLOR_LEVELS, "little"), laundry=laundry, spare=bool(form.get("spare")), bag=pick(form.get("bag"), BAGS, "trolley"),
         must_pack=list(form.get("must_pack") or []), leave_home=list(form.get("leave_home") or []),
         example=bool(form.get("example")))
 

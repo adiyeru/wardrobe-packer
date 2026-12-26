@@ -161,7 +161,7 @@ function readForm() {
   return {
     example: isExample, wardrobe: $("#wardrobe").value, segments, days: dayRows.length ? days : null,
     cold: fields.cold.checked, hot: fields.hot.checked, walking: fields.walking.value, style: fields.style.value,
-    color: fields.color.value, laundry: fields.laundry.value, spare: fields.spare.checked,
+    color: fields.color.value, laundry: fields.laundry.value, spare: fields.spare.checked, bag: fields.bag.value,
     must_pack: picked("must_pack"), leave_home: picked("leave_home"),
   };
 }
@@ -176,6 +176,7 @@ function fillForm(trip) {
   fields.style.value = trip.style || "balanced";
   fields.color.value = trip.color || "little";
   fields.laundry.value = trip.laundry || "";
+  fields.bag.value = trip.bag || "trolley";
   for (const id of ["must_pack", "leave_home"]) {
     for (const input of document.querySelectorAll(`#${id} input`)) input.checked = (trip[id] || []).includes(input.value);
   }

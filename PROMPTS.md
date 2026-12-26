@@ -22,3 +22,4 @@ I worked with Claude in Hebrew. These are the main requests, shortened and trans
 - Trying a real wardrobe of more than 100 items showed two weak spots: only the first sweaters in the table were considered, and most outfits were black. Both were fixed.
 - A second reviewer could not find where to load the wardrobe file. The page now has a "How to add my wardrobe" button, and it opens by itself when there is no file yet.
 - Then an upload button for the table and photos together. It checks the table before it changes anything, and keeps the previous table as a backup.
+- A suitcase size: tops worn once, trousers, dresses and thermal tops twice, with evening shoes, less repetition and a spare outfit. The extra-large size was left for later.
