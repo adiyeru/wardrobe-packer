@@ -71,7 +71,7 @@ label.short { max-width: 280px; }
 .scroll { overflow-x: auto; }
 .choose { margin-top: 16px; }
 summary { cursor: pointer; font-weight: 600; padding: 6px 0; }
-.names { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 6px 16px; padding: 8px 0; max-height: 300px; overflow: auto; }
+.names { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 6px 16px; padding: 8px 6px; max-height: 300px; overflow: auto; }
 
 .plan-head { display: flex; flex-wrap: wrap; gap: 16px; justify-content: space-between; align-items: end; margin-bottom: 18px; }
 .plan-head p { color: var(--soft); margin-top: 6px; font-size: 18px; }
@@ -84,8 +84,8 @@ summary { cursor: pointer; font-weight: 600; padding: 6px 0; }
 .thing small { display: block; color: var(--tag-dark); font-weight: 600; }
 .thing:has(:checked) span:last-child { text-decoration: line-through; color: var(--soft); }
 .basics label { display: flex; gap: 12px; align-items: center; padding: 4px 0; }
-.missing { background: var(--alarm-paper); border-radius: 8px; padding: 12px 14px; }
-.missing h3 { margin: 0 0 6px; padding: 0; border: 0; color: var(--alarm); }
+.missing { background: var(--alarm-paper); border-radius: 8px; padding: 12px 14px; border-left: 4px solid var(--alarm); margin: 0 0 18px; }
+.missing h2 { margin: 0 0 6px; padding: 0; border: 0; color: var(--alarm); }
 .missing li + li { margin-top: 8px; }
 
 .picture { display: block; width: 56px; height: 56px; flex: none; background: var(--tile); border-radius: 8px; overflow: hidden; }
@@ -141,3 +141,6 @@ summary { cursor: pointer; font-weight: 600; padding: 6px 0; }
   body { background: #fff; }
   .part { break-inside: avoid; }
 }
+
+/* read by screen readers, not shown */
+.hidden-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }

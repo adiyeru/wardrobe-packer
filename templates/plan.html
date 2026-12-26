@@ -8,6 +8,13 @@
   <button type="button" class="quiet" data-action="edit">Change the trip</button>
 </header>
 
+{% if missing %}
+<section class="missing" aria-labelledby="missing-title">
+  <h2 id="missing-title">Missing from your wardrobe</h2>
+  <ul>{% for what, when, solution in missing %}<li><b>{{ what }}</b>{% if when %} ({{ when }}){% endif %}: {{ solution }}.</li>{% endfor %}</ul>
+</section>
+{% endif %}
+
 {% if "example" in sources %}<p class="note">This is the example trip. Its weather is made up, close to the January averages.</p>{% endif %}
 {% if "estimate" in sources %}<p class="note"><b>Estimate.</b> {{ "Some of the days are" if "forecast" in sources else "The trip is" }} more than 16 days away, so the app used the same dates in the last five years. Plan again about two weeks before you leave.</p>{% endif %}
 {% for note in plan.notes %}<p class="note">{{ note }}</p>{% endfor %}
@@ -15,12 +22,6 @@
 <div class="columns">
   <section class="pack" aria-labelledby="pack-title">
     <h2 id="pack-title">What to pack</h2>
-    {% if missing %}
-    <div class="missing">
-      <h3>Missing from your wardrobe</h3>
-      <ul>{% for what, when, solution in missing %}<li><b>{{ what }}</b>{% if when %} ({{ when }}){% endif %}: {{ solution }}.</li>{% endfor %}</ul>
-    </div>
-    {% endif %}
     {% for need, items in rows %}
     <h3>{{ need }}</h3>
     <ul class="things">

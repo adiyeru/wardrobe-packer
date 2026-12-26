@@ -51,7 +51,7 @@ Clothes, shoes and accessories. Each general need appears next to photos of the 
 | Shoes for a full day of walking | White sneakers |
 | Waterproof shoes | **Missing:** nothing in your wardrobe fits |
 
-You can tick items while you pack. Underwear, socks, sleepwear and toiletries appear as a short general list without photos.
+If something you need isn't in your wardrobe, a red **Missing from your wardrobe** box appears at the top of the plan, above both lists, so you see it first. You can tick items while you pack. Underwear, socks, sleepwear and toiletries appear as a short general list without photos.
 
 ### What to wear
 
@@ -375,6 +375,8 @@ For the example trip, the trolley takes 17 things and the suitcase takes 24.
 - [ ] Color schemes
 - [x] Upload the wardrobe table and photos on the page
 - [ ] Add and edit single items on the page
+- [ ] Save several trips by name, and choose one from a list next to the wardrobe
+- [ ] Tabs for wardrobes, trips, what to pack and what to wear
 - [ ] Suggest the category and color from a photo
 
 ## Questions and problems

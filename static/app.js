@@ -270,14 +270,17 @@ function savePacked() {
 }
 
 async function plan(button) {
+  let done = false;
   await busy(button, "Planning...", async () => {
     const data = await call("/api/plan", readForm());
     if (!data) return;
+    done = true;
     try { localStorage.removeItem("packed"); } catch { /* nothing was saved */ }
     currentDay = 0;
     showPlan(data);
     show("plan");
   });
+  return done;
 }
 
 async function swapOutfit(button) {
@@ -323,8 +326,8 @@ async function openTrip(name, button) {
     await loadNames();
   }
   fillForm(trip);
-  show("form");
-  if (name === "example") await plan(button);
+  // the example goes straight to its plan, without showing the form on the way
+  if (name !== "example" || !(await plan(button))) show("form");
 }
 
 async function uploadWardrobe(event) {

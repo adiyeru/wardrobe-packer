@@ -60,6 +60,17 @@ def test_names_are_escaped(client, example, tmp_path, monkeypatch):
     assert "<script>" not in html and "&lt;script&gt;" in html
 
 
+def test_missing_items_come_first(client, example, tmp_path, monkeypatch):
+    (tmp_path / "my").mkdir()
+    (tmp_path / "my" / "wardrobe.csv").write_text(
+        "name,category,color\nT,tshirt,red\nJ,jeans,blue\nS,sneakers,white\n", encoding="utf-8")
+    monkeypatch.setattr(web, "DATA", tmp_path)
+    example["wardrobe"] = "my"
+    html = client.post("/api/plan", json=example).json["html"]
+    assert "Missing from your wardrobe" in html
+    assert html.index("Missing from your wardrobe") < html.index('class="columns"')
+
+
 def test_my_wardrobe_explains_what_to_do(client, tmp_path, monkeypatch):
     monkeypatch.setattr(web, "DATA", tmp_path)
     answer = client.get("/api/wardrobe/my")

@@ -24,3 +24,5 @@ I worked with Claude in Hebrew. These are the main requests, shortened and trans
 - Then an upload button for the table and photos together. It checks the table before it changes anything, and keeps the previous table as a backup.
 - A suitcase size: tops worn once, trousers, dresses and thermal tops twice, with evening shoes, less repetition and a spare outfit. The extra-large size was left for later.
 - The days in "What to wear" became a carousel, one day at a time, with arrows next to the heading.
+
+- Changes after a second review: open the example plan without showing the form first, remove the "Wardrobe" word from the toolbar (kept for screen readers), and move "Missing from your wardrobe" to the top of the plan. A trips list and tabs went on the planned list.
