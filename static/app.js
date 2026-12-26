@@ -233,9 +233,29 @@ function countNames() {
 
 // ---------- the plan ----------
 
+let currentDay = 0;
+
+function showDay(index) {
+  const days = planBox.querySelectorAll(".day");
+  if (!days.length) return;
+  currentDay = Math.min(Math.max(index, 0), days.length - 1);
+  days.forEach((day, number) => { day.hidden = number !== currentDay; });
+  $(".day-number", planBox).textContent = currentDay + 1;
+  const [back, forward] = planBox.querySelectorAll(".day-nav .arrow");
+  back.disabled = currentDay === 0;
+  forward.disabled = currentDay === days.length - 1;
+}
+
+function moveDay(button) {
+  showDay(currentDay + Number(button.dataset.step));
+  const head = $(".days-head", planBox);
+  if (head.getBoundingClientRect().top < 0) head.scrollIntoView({ block: "start" });
+}
+
 function showPlan(data) {
   planId = data.id;
   planBox.innerHTML = data.html; // made by the server, which escapes every name
+  showDay(currentDay);
   const packed = readPacked();
   for (const box of planBox.querySelectorAll("[data-pack]")) box.checked = packed.includes(box.dataset.pack);
 }
@@ -254,6 +274,7 @@ async function plan(button) {
     const data = await call("/api/plan", readForm());
     if (!data) return;
     try { localStorage.removeItem("packed"); } catch { /* nothing was saved */ }
+    currentDay = 0;
     showPlan(data);
     show("plan");
   });
@@ -284,6 +305,7 @@ function toggleHelp(open) {
 
 const actions = {
   help: () => toggleHelp(),
+  day: moveDay,
   new: () => { showProblems([]); fillForm({}); show("form"); },
   edit: () => show("form"),
   "add-place": () => { addPlace(); changed(); },
@@ -351,6 +373,10 @@ $("#type").addEventListener("change", () => {
   const type = options.types.find((found) => found.key === $("#type").value);
   for (const box of places.children) tick(box, type.activities);
   changed();
+});
+document.addEventListener("keydown", (event) => {  // left and right arrow keys move between days
+  if (planBox.hidden || event.target.closest("input, select, textarea")) return;
+  if (event.key === "ArrowLeft" || event.key === "ArrowRight") showDay(currentDay + (event.key === "ArrowRight" ? 1 : -1));
 });
 $("#wardrobe").addEventListener("change", async () => {
   const works = await loadNames();

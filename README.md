@@ -55,7 +55,7 @@ You can tick items while you pack. Underwear, socks, sleepwear and toiletries ap
 
 ### What to wear
 
-Each day has three parts: morning (8:00 to 12:00), afternoon (12:00 to 18:00) and evening (18:00 to 24:00). Each part shows a general recommendation, the full outfit from hat to shoes, and one or two sentences that explain it. This is one day from the example trip:
+The days are shown one at a time. Move between them with the arrows next to the heading, or with the left and right arrow keys on your keyboard. Each day has three parts: morning (8:00 to 12:00), afternoon (12:00 to 18:00) and evening (18:00 to 24:00). Each part shows a general recommendation, the full outfit from hat to shoes, and one or two sentences that explain it. This is one day from the example trip:
 
 | Thursday 28 January, Milan | Feels like | General recommendation | From the wardrobe | Why |
 | --- | --- | --- | --- | --- |

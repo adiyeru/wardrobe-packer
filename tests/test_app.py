@@ -20,6 +20,7 @@ def test_example_works_without_internet(client, example):
     assert "What to pack" in html and "What to wear" in html and "Black wool coat" in html
     assert "weather is made up" in html
     assert html.count('class="part"') == 18
+    assert html.count('class="day"') == 6 and html.count(" hidden>") == 5 and "Day <b class=\"day-number\">1</b> of 6" in html
 
 
 def test_swap(client, example):

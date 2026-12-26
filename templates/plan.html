@@ -38,9 +38,16 @@
   </section>
 
   <section class="days" aria-labelledby="days-title">
-    <h2 id="days-title">What to wear</h2>
+    <div class="days-head">
+      <h2 id="days-title">What to wear</h2>
+      <nav class="day-nav" aria-label="Days of the trip">
+        <button type="button" class="quiet arrow" data-action="day" data-step="-1" aria-label="Previous day">&#8592;</button>
+        <span class="day-count" aria-live="polite">Day <b class="day-number">1</b> of {{ days | length }}</span>
+        <button type="button" class="quiet arrow" data-action="day" data-step="1" aria-label="Next day">&#8594;</button>
+      </nav>
+    </div>
     {% for view in days %}
-    <article class="day">
+    <article class="day" data-day="{{ loop.index0 }}"{% if not loop.first %} hidden{% endif %}>
       <h3 class="tag">{{ view.day.date.strftime("%A") }} {{ view.day.date.day }} {{ view.day.date.strftime("%B") }}<span>{{ view.day.place }}</span></h3>
       {% if view.laundry %}<p class="laundry">Laundry day. Tomorrow your clothes count as clean again.</p>{% endif %}
       {% for part in view.parts %}
